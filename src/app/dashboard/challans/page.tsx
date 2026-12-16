@@ -13,6 +13,7 @@ import {
   monthToDate,
   readMonth,
 } from "@/lib/fees";
+import { CopyButton } from "@/components/copy-button";
 import { GenerateForm } from "./generate-form";
 
 const PAGE_SIZE = 50;
@@ -77,7 +78,7 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
   // students!inner: class filter student ki class par lagta hai.
   let query = supabase
     .from("fee_invoices")
-    .select("id, amount, due_date, status, students!inner(id, name, roll_no, class_id)", { count: "exact" })
+    .select("id, amount, due_date, status, public_token, students!inner(id, name, roll_no, class_id)", { count: "exact" })
     .eq("school_id", member.school_id)
     .eq("month", monthToDate(month));
   if (status) query = query.eq("status", status);
@@ -197,6 +198,7 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
                   <th className="px-4 py-3 text-right font-medium">Amount</th>
                   <th className="px-4 py-3 font-medium">Due date</th>
                   <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Parent link</th>
                 </tr>
               </thead>
               <tbody>
@@ -220,6 +222,10 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
                       <td className="px-4 py-3">{formatDate(inv.due_date)}</td>
                       <td className="px-4 py-3">
                         <StatusBadge status={inv.status} />
+                      </td>
+                      <td className="px-4 py-3">
+                        {/* Parent yeh link kholta hai (login nahi). SMS / WhatsApp mein bhejein. */}
+                        <CopyButton path={`/pay/${inv.public_token}`} label="Copy link" />
                       </td>
                     </tr>
                   );
