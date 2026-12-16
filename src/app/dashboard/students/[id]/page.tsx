@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentSchool } from "@/lib/current-school";
+import { effectiveFee, formatRupees } from "@/lib/fees";
+import { StudentFeeForm } from "../../fees/fee-forms";
 import { setStudentActive } from "../actions";
 import { StudentForm } from "../student-form";
 
@@ -34,15 +37,18 @@ async function EditStudent({ params }: { params: Promise<{ id: string }> }) {
     isUuid
       ? supabase
           .from("students")
-          .select("id, name, father_name, roll_no, class_id, parent_phone, is_active")
+          .select("id, name, father_name, roll_no, class_id, parent_phone, is_active, custom_fee, fee_discount")
           .eq("id", id)
           .eq("school_id", member.school_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
-    supabase.from("classes").select("id, name").eq("school_id", member.school_id).order("name"),
+    supabase.from("classes").select("id, name, monthly_fee").eq("school_id", member.school_id).order("name"),
   ]);
 
   if (!student) return <p className="text-muted-foreground">Student not found.</p>;
+
+  const classFee = classes?.find((c) => c.id === student.class_id)?.monthly_fee ?? 0;
+  const finalFee = effectiveFee(classFee, student.custom_fee, student.fee_discount);
 
   return (
     <div className="flex flex-col gap-6">
@@ -63,6 +69,21 @@ async function EditStudent({ params }: { params: Promise<{ id: string }> }) {
           parent_phone: student.parent_phone ?? "",
         }}
       />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Fee</CardTitle>
+          <CardDescription>
+            Class fee {formatRupees(classFee)}. This student pays{" "}
+            <strong className="text-foreground">{formatRupees(finalFee)}</strong> a month.
+          </CardDescription>
+        </CardHeader>
+        {member.role === "owner" && (
+          <CardContent>
+            <StudentFeeForm id={student.id} customFee={student.custom_fee} discount={student.fee_discount} />
+          </CardContent>
+        )}
+      </Card>
 
       <form action={setStudentActive} className="flex items-center gap-3">
         <input type="hidden" name="id" value={student.id} />
