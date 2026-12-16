@@ -124,6 +124,7 @@ npm install
 1. https://supabase.com par sign up karein aur **New project** banayein. Region **South Asia (Mumbai)** chunein taake Pakistan se tez chale.
 2. Database password kahin safe likh lein.
 3. Project ban jaye to left menu mein **SQL Editor** kholein, `supabase/migrations/20261216000000_init.sql` file ka poora code paste karein aur **Run** dabayein. Is se saari tables aur security rules ban jayengi.
+   Phir isi tarah `supabase/migrations/20261217000000_school_profile.sql` chalayein (payment accounts, "sirf owner edit kare" rule aur logo storage). Migrations hamesha file naam ki tarteeb mein chalayein.
 4. Local testing ke liye: **Authentication > Sign In / Providers > Email** mein **Confirm email** band kar dein, taake har test account ke liye email confirm na karni pare. (Live karne se pehle wapas on karna hai.)
 
 ### 4. Keys `.env.local` mein dalein
