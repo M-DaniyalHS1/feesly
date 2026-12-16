@@ -91,20 +91,107 @@ Later: tuition centres, academies and gyms that also collect monthly fees.
 
 ## Tech stack
 
-**To be decided.** The stack will be chosen during MVP planning and documented here.
+| Kaam | Tool |
+| --- | --- |
+| Website / app | [Next.js](https://nextjs.org) 16 (App Router) + TypeScript |
+| Design | [Tailwind CSS](https://tailwindcss.com) 4 + [shadcn/ui](https://ui.shadcn.com) style components |
+| Database, login, file storage | [Supabase](https://supabase.com) (Postgres + Auth + Storage) |
+| Security | Row Level Security (RLS): har school sirf apna data dekh sakta hai (`school_id` se) |
+| Hosting (baad mein) | [Vercel](https://vercel.com) |
 
 ---
 
-## Getting started
+## Getting started (local computer par chalana)
 
-Setup instructions will be added once the first version of the code is in this repository.
+### 1. Zaroori cheezein install karein
+
+- **Node.js 20 ya naya** (LTS version): https://nodejs.org se download karein. Check karne ke liye terminal mein `node -v` likhein.
+- **Git**: https://git-scm.com
+- Ek code editor, misal ke taur par **VS Code**.
+
+### 2. Code download karein
+
+```bash
+git clone https://github.com/M-DaniyalHS1/feesly.git
+cd feesly
+npm install
+```
+
+`npm install` saari libraries download karta hai (`node_modules` folder). Yeh sirf pehli dafa, ya `package.json` badalne par, chalana hota hai.
+
+### 3. Supabase project banayein (free)
+
+1. https://supabase.com par sign up karein aur **New project** banayein. Region **South Asia (Mumbai)** chunein taake Pakistan se tez chale.
+2. Database password kahin safe likh lein.
+3. Project ban jaye to left menu mein **SQL Editor** kholein, `supabase/migrations/20261216000000_init.sql` file ka poora code paste karein aur **Run** dabayein. Is se saari tables aur security rules ban jayengi.
+4. Local testing ke liye: **Authentication > Sign In / Providers > Email** mein **Confirm email** band kar dein, taake har test account ke liye email confirm na karni pare. (Live karne se pehle wapas on karna hai.)
+
+### 4. Keys `.env.local` mein dalein
+
+```bash
+cp .env.example .env.local
+```
+
+Phir `.env.local` kholein aur Supabase dashboard (**Project Settings > API Keys**) se yeh do values copy karein:
+
+- `NEXT_PUBLIC_SUPABASE_URL`: project URL
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: publishable key (`sb_publishable_...`)
+
+> `.env.local` kabhi GitHub par push na karein. `.gitignore` isay pehle se rok deta hai. **Secret key / service_role key** kabhi bhi `NEXT_PUBLIC_` wali variable mein na dalein.
+
+### 5. App chalayein
+
+```bash
+npm run dev
+```
+
+Browser mein http://localhost:3000 kholein. **Log in > Create account** se account banayein, phir dashboard par apne school ka naam dalein.
+
+### Kaam ki commands
+
+| Command | Kya karti hai |
+| --- | --- |
+| `npm run dev` | Development server chalata hai (code save karte hi page update) |
+| `npm run build` | Production build banata hai. PR se pehle chala kar check karein ke koi error nahi |
+| `npm run lint` | Code mein aam ghaltiyan dhoondta hai |
+
+---
+
+## Project structure
+
+```
+src/
+  app/
+    page.tsx            Home page
+    login/              Login aur sign up (server actions)
+    dashboard/          School dashboard (sirf login users)
+    globals.css         Colors aur Tailwind setup
+  components/ui/        Button, Input, Card, Label (shadcn/ui style)
+  lib/supabase/
+    client.ts           Browser mein Supabase
+    server.ts           Server par Supabase
+    proxy.ts            Har request par login check
+  proxy.ts              Proxy (pehle "middleware"): /dashboard ko login ke baghair band rakhta hai
+supabase/migrations/    Database tables aur RLS rules (SQL)
+```
+
+### Database tables
+
+- `schools`: school ka naam, phone, logo
+- `school_members`: kaun sa user kis school ka owner/staff hai
+- `students`: naam, class, section, parent ka phone, monthly fee
+- `fee_invoices`: har student ka har mahine ka bill (status: unpaid / pending_verification / paid)
+- `payments`: parent ki proof (transaction ID / screenshot) ya cash entry, aur verify status
+
+Naya shadcn component add karna ho to: `npx shadcn@latest add dialog` (ya koi aur component).
 
 ---
 
 ## Roadmap
 
 - [ ] Finalise MVP scope after talking to school owners
-- [ ] Choose the tech stack
+- [x] Choose the tech stack
+- [x] Project setup: Next.js, Supabase login, database schema
 - [ ] Student records and fee setup
 - [ ] Fee links via SMS / WhatsApp
 - [ ] Payment proof upload and one-click verification
