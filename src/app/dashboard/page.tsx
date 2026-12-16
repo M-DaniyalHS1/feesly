@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,9 +13,14 @@ export default function DashboardPage() {
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-6 py-10">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Dashboard</h1>
-        <form action={logout}>
-          <Button variant="ghost" size="sm">Log out</Button>
-        </form>
+        <div className="flex items-center gap-2">
+          <Link href="/dashboard/settings" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            Settings
+          </Link>
+          <form action={logout}>
+            <Button variant="ghost" size="sm">Log out</Button>
+          </form>
+        </div>
       </header>
 
       {/* Login user ka data har request par alag hai, is liye Suspense ke andar load hota hai. */}
