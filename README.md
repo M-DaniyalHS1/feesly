@@ -124,7 +124,7 @@ npm install
 1. https://supabase.com par sign up karein aur **New project** banayein. Region **South Asia (Mumbai)** chunein taake Pakistan se tez chale.
 2. Database password kahin safe likh lein.
 3. Project ban jaye to left menu mein **SQL Editor** kholein, `supabase/migrations/20261216000000_init.sql` file ka poora code paste karein aur **Run** dabayein. Is se saari tables aur security rules ban jayengi.
-   Phir isi tarah `supabase/migrations/20261217000000_school_profile.sql` chalayein (payment accounts, "sirf owner edit kare" rule aur logo storage). Migrations hamesha file naam ki tarteeb mein chalayein.
+   Phir isi tarah `supabase/migrations/20261217000000_school_profile.sql` chalayein (payment accounts, "sirf owner edit kare" rule aur logo storage), phir `supabase/migrations/20261218000000_classes.sql` (classes table aur students ke rules). Migrations hamesha file naam ki tarteeb mein chalayein.
 4. Local testing ke liye: **Authentication > Sign In / Providers > Email** mein **Confirm email** band kar dein, taake har test account ke liye email confirm na karni pare. (Live karne se pehle wapas on karna hai.)
 
 ### 4. Keys `.env.local` mein dalein
@@ -166,6 +166,8 @@ src/
     page.tsx            Home page
     login/              Login aur sign up (server actions)
     dashboard/          School dashboard (sirf login users)
+      classes/          Classes add / rename (misal: Class 5-A)
+      students/         Students list, search, add, edit, inactive
     globals.css         Colors aur Tailwind setup
   components/ui/        Button, Input, Card, Label (shadcn/ui style)
   lib/supabase/
@@ -180,7 +182,8 @@ supabase/migrations/    Database tables aur RLS rules (SQL)
 
 - `schools`: school ka naam, phone, logo
 - `school_members`: kaun sa user kis school ka owner/staff hai
-- `students`: naam, class, section, parent ka phone, monthly fee
+- `classes`: school ki classes (misal: "Class 5-A"). Ek school mein naam dobara nahi ho sakta
+- `students`: naam, father name, roll no, class, parent ka phone (fee link isi par jayega), monthly fee, active / inactive
 - `fee_invoices`: har student ka har mahine ka bill (status: unpaid / pending_verification / paid)
 - `payments`: parent ki proof (transaction ID / screenshot) ya cash entry, aur verify status
 

@@ -14,6 +14,12 @@ export default function DashboardPage() {
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Dashboard</h1>
         <div className="flex items-center gap-2">
+          <Link href="/dashboard/students" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            Students
+          </Link>
+          <Link href="/dashboard/classes" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            Classes
+          </Link>
           <Link href="/dashboard/settings" className={buttonVariants({ variant: "ghost", size: "sm" })}>
             Settings
           </Link>
