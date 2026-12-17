@@ -53,3 +53,53 @@ export type PublicInvoice = {
   last_submitted_at: string | null;
   can_submit: boolean;
 };
+
+// ---------- Staff verify + receipt ----------
+
+// Har tareeqe ka naam (staff list aur receipt par). Cash task 8 mein aayega.
+export const METHOD_LABEL: Record<string, string> = {
+  raast: "Raast / Bank app",
+  jazzcash: "JazzCash",
+  easypaisa: "Easypaisa",
+  bank: "Bank transfer",
+  cash: "Cash",
+};
+
+export const REJECT_REASON_MAX = 200;
+
+// Receipt number "R-000012" ki shakal mein.
+export function receiptLabel(n: number): string {
+  return `R-${String(n).padStart(6, "0")}`;
+}
+
+// Pakistan time mein tareekh + waqt, misal "17 Dec 2026, 10:45 am".
+export function formatDateTime(iso: string | null): string {
+  if (!iso) return "-";
+  return new Date(iso).toLocaleString("en-GB", {
+    timeZone: "Asia/Karachi",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+// get_receipt_by_token() ka jawab.
+export type PublicReceipt = {
+  school_name: string;
+  school_logo_url: string | null;
+  school_phone: string | null;
+  school_address: string | null;
+  student_name: string;
+  father_name: string | null;
+  class_name: string | null;
+  roll_no: string | null;
+  month: string;
+  amount: number;
+  method: string;
+  txn_id: string | null;
+  receipt_no: number;
+  paid_at: string;
+};
