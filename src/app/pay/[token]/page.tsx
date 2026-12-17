@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { CopyButton } from "@/components/copy-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate, formatRupees, monthLabel } from "@/lib/fees";
@@ -39,11 +41,16 @@ async function PayContent({ params }: { params: Params }) {
   const { token } = await params;
 
   let invoice: PublicInvoice | null = null;
+  let rejection: string | null = null;
   if (isToken(token)) {
-    const { data } = await createPublicClient()
-      .rpc("get_invoice_by_token", { token })
-      .maybeSingle<PublicInvoice>();
+    const client = createPublicClient();
+    const [{ data }, { data: rej }] = await Promise.all([
+      client.rpc("get_invoice_by_token", { token }).maybeSingle<PublicInvoice>(),
+      // Pichli proof reject hui thi? (Sirf unpaid challan par text aata hai.)
+      client.rpc("get_last_rejection_by_token", { token }),
+    ]);
     invoice = data;
+    rejection = typeof rej === "string" ? rej : null;
   }
 
   if (!invoice) {
@@ -129,9 +136,24 @@ async function PayContent({ params }: { params: Params }) {
         <Notice tone="success">
           <p className="font-semibold">Fee paid. Thank you!</p>
           <Ur>فیس ادا ہو چکی ہے۔ شکریہ!</Ur>
+          <Link
+            href={`/pay/${token}/receipt`}
+            className={`${buttonVariants({ variant: "outline", size: "sm" })} mt-2 self-start`}
+          >
+            View receipt / رسید دیکھیں
+          </Link>
         </Notice>
       ) : (
         <>
+          {inv.status === "unpaid" && rejection && (
+            <Notice tone="error">
+              <p className="font-semibold">The school could not confirm your last payment.</p>
+              <p className="text-sm">Reason: {rejection}</p>
+              <p className="text-sm">Please check and send the details again, or call the school.</p>
+              <Ur className="text-sm">اسکول آپ کی پچھلی ادائیگی کی تصدیق نہیں کر سکا۔ براہ کرم دوبارہ تفصیل بھیجیں یا اسکول کو کال کریں۔</Ur>
+            </Notice>
+          )}
+
           {inv.status === "pending_verification" && (
             <Notice>
               <p className="font-semibold">We got your payment details.</p>
@@ -232,13 +254,17 @@ function StatusBadge({ status }: { status: PublicInvoice["status"] }) {
   );
 }
 
-function Notice({ children, tone }: { children: React.ReactNode; tone?: "success" }) {
+const NOTICE_TONE = {
+  success: "border-green-200 bg-green-50 text-green-900",
+  error: "border-red-200 bg-red-50 text-red-900",
+  info: "border-amber-200 bg-amber-50 text-amber-900",
+};
+
+function Notice({ children, tone = "info" }: { children: React.ReactNode; tone?: keyof typeof NOTICE_TONE }) {
   return (
     <div
       role="status"
-      className={`flex flex-col gap-1 rounded-lg border px-4 py-3 ${
-        tone === "success" ? "border-green-200 bg-green-50 text-green-900" : "border-amber-200 bg-amber-50 text-amber-900"
-      }`}
+      className={`flex flex-col gap-1 rounded-lg border px-4 py-3 ${NOTICE_TONE[tone]}`}
     >
       {children}
     </div>
