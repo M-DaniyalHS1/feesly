@@ -15,6 +15,7 @@ import {
 } from "@/lib/fees";
 import { CopyButton } from "@/components/copy-button";
 import { GenerateForm } from "./generate-form";
+import { CashButton } from "./cash-button";
 
 const PAGE_SIZE = 50;
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -202,6 +203,7 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
                   <th className="px-4 py-3 font-medium">Due date</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Parent link</th>
+                  <th className="px-4 py-3 font-medium">Cash</th>
                 </tr>
               </thead>
               <tbody>
@@ -238,6 +240,12 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
                           <CopyButton path={`/pay/${inv.public_token}/receipt`} label="Copy receipt" />
                         ) : (
                           <CopyButton path={`/pay/${inv.public_token}`} label="Copy link" />
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        {/* Parent school mein cash de to yahan se paid karein. */}
+                        {inv.status !== "paid" && (
+                          <CashButton invoiceId={inv.id} amount={inv.amount} token={inv.public_token} />
                         )}
                       </td>
                     </tr>

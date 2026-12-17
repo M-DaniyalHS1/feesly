@@ -40,3 +40,27 @@ export async function generateChallans(_prev: GenerateState, formData: FormData)
     parts.push(`${data.skipped_zero_fee} skipped because their fee is Rs 0. Set class fees on the Fee setup page.`);
   return { message: parts.join(" ") };
 }
+
+export type CashState = { error?: string; receiptNo?: number };
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+// Parent ne school aa kar cash diya. Database function challan "paid" karta hai,
+// cash payment likhta hai aur receipt number lagata hai. Amount app se nahi jata:
+// hamesha challan ka poora amount.
+export async function recordCashPayment(_prev: CashState, formData: FormData): Promise<CashState> {
+  const id = String(formData.get("invoice_id") ?? "");
+  if (!UUID.test(id)) return { error: "Challan not found." };
+
+  const { supabase, member } = await getCurrentSchool();
+  if (!member) return { error: "No school found for your account." };
+
+  const { data, error } = await supabase.rpc("record_cash_payment", { inv_id: id });
+  if (error) {
+    const known = ["Challan not found", "This challan is already paid"].find((k) => error.message.includes(k));
+    return { error: known ? `${known}. Refresh the page.` : `Something went wrong: ${error.message}` };
+  }
+
+  revalidatePath("/dashboard", "layout");
+  return { receiptNo: Number(data) };
+}

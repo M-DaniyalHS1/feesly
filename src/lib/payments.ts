@@ -56,7 +56,7 @@ export type PublicInvoice = {
 
 // ---------- Staff verify + receipt ----------
 
-// Har tareeqe ka naam (staff list aur receipt par). Cash task 8 mein aayega.
+// Har tareeqe ka naam (staff list aur receipt par).
 export const METHOD_LABEL: Record<string, string> = {
   raast: "Raast / Bank app",
   jazzcash: "JazzCash",
