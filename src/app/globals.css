@@ -13,6 +13,17 @@
   --border: #e2e8f0;
   --ring: #14b8a6;
   --destructive: #dc2626;
+
+  /* Dashboard design (sidebar wala). Rang badalne hon to sirf yahan badlein. */
+  --page: #f5f7f9;              /* dashboard pages ka background */
+  --sidebar: #0b3b37;           /* left patti */
+  --sidebar-accent: #0f4a45;    /* patti mein school wala box */
+  --sidebar-foreground: #cfe3e0;
+  --sidebar-muted: #8fb8b3;
+  --online: #0d9488;            /* online payment (chart / cards) */
+  --cash: #4c6ef5;              /* cash payment */
+  --waiting: #f59e0b;           /* check ka intezar */
+  --due: #e5484d;               /* baqi / defaulter */
 }
 
 @theme inline {
@@ -27,11 +38,22 @@
   --color-border: var(--border);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
-  --font-sans: var(--font-geist-sans);
+  --color-page: var(--page);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-online: var(--online);
+  --color-cash: var(--cash);
+  --color-waiting: var(--waiting);
+  --color-due: var(--due);
+  --font-sans: var(--font-jakarta), var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  /* Raqam wale columns seedhe rahein */
+  font-variant-numeric: tabular-nums;
 }

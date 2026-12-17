@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { PageHeader, PageShell } from "@/components/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentSchool } from "@/lib/current-school";
@@ -10,18 +11,17 @@ import { StudentForm } from "../student-form";
 
 export default function EditStudentPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-6 py-10">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Edit student</h1>
-        <Link href="/dashboard/students" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+    <PageShell className="max-w-2xl">
+      <PageHeader title="Edit student">
+        <Link href="/dashboard/students" className={buttonVariants({ variant: "outline", size: "sm" })}>
           Back to students
         </Link>
-      </header>
+      </PageHeader>
 
       <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
         <EditStudent params={params} />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }
 

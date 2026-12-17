@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { PageHeader, PageShell } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CopyButton } from "@/components/copy-button";
@@ -14,24 +15,14 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default function PaymentsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 py-10">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Payments</h1>
-        <div className="flex items-center gap-2">
-          <Link href="/dashboard/challans" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Challans
-          </Link>
-          <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Back to dashboard
-          </Link>
-        </div>
-      </header>
+    <PageShell className="max-w-6xl">
+      <PageHeader title="Payments" description="Online payments sent by parents. Check each one and approve." />
 
       {/* Login user ka data har request par alag hai, is liye Suspense ke andar. */}
       <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
         <PaymentList searchParams={searchParams} />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }
 

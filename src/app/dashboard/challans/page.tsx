@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { PageHeader, PageShell } from "@/components/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentSchool } from "@/lib/current-school";
@@ -30,27 +31,14 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default function ChallansPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 py-10">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Challans</h1>
-        <div className="flex items-center gap-2">
-          <Link href="/dashboard/payments" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Payments
-          </Link>
-          <Link href="/dashboard/fees" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Fee setup
-          </Link>
-          <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Back to dashboard
-          </Link>
-        </div>
-      </header>
+    <PageShell className="max-w-6xl">
+      <PageHeader title="Challans" description="Make this month's challans and send fee links to parents." />
 
       {/* Login user ka data aur URL filters har request par alag hain, is liye Suspense ke andar. */}
       <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
         <ChallanList searchParams={searchParams} />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }
 

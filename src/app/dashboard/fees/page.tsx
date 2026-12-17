@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { PageHeader, PageShell } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentSchool } from "@/lib/current-school";
 import { formatRupees } from "@/lib/fees";
@@ -8,24 +8,14 @@ import { ClassFeeForm } from "./fee-forms";
 
 export default function FeesPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-10">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Fee setup</h1>
-        <div className="flex items-center gap-2">
-          <Link href="/dashboard/challans" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Challans
-          </Link>
-          <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Back to dashboard
-          </Link>
-        </div>
-      </header>
+    <PageShell className="max-w-3xl">
+      <PageHeader title="Fee setup" description="Monthly fee for each class, and special fees for some students." />
 
       {/* Login user ka data har request par alag hai, is liye Suspense ke andar load hota hai. */}
       <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
         <FeeList />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }
 
