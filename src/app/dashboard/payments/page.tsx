@@ -186,7 +186,9 @@ async function PaymentList({ searchParams }: { searchParams: SearchParams }) {
                       </p>
                       <p>
                         {METHOD_LABEL[r.method] ?? r.method}
-                        {r.txn_id ? (
+                        {r.method === "cash" ? (
+                          " · Received at school"
+                        ) : r.txn_id ? (
                           <>
                             {" · Txn ID "}
                             <span className="font-mono font-medium">{r.txn_id}</span>
@@ -198,12 +200,14 @@ async function PaymentList({ searchParams }: { searchParams: SearchParams }) {
                       {r.amount !== inv.amount && (
                         <p className="text-amber-700">Challan amount is now {formatRupees(inv.amount)}.</p>
                       )}
-                      <p className="text-xs text-muted-foreground">Sent {formatDateTime(r.created_at)}</p>
+                      {r.method !== "cash" && (
+                        <p className="text-xs text-muted-foreground">Sent {formatDateTime(r.created_at)}</p>
+                      )}
 
                       {r.status === "verified" && r.receipt_no !== null && (
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
-                            Approved · {receiptLabel(r.receipt_no)}
+                            {r.method === "cash" ? "Cash received" : "Approved"} · {receiptLabel(r.receipt_no)}
                           </span>
                           <span className="text-xs text-muted-foreground">{formatDateTime(r.verified_at)}</span>
                           <Link
