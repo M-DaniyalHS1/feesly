@@ -14,6 +14,9 @@ export default function DashboardPage() {
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Dashboard</h1>
         <div className="flex items-center gap-2">
+          <Link href="/dashboard/payments" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            Payments
+          </Link>
           <Link href="/dashboard/challans" className={buttonVariants({ variant: "ghost", size: "sm" })}>
             Challans
           </Link>
@@ -61,9 +64,27 @@ async function SchoolOverview() {
     .eq("school_id", school.id)
     .eq("is_active", true);
 
+  // Kitni payments staff ke check ke liye ruki hain.
+  const { count: toCheck } = await supabase
+    .from("payments")
+    .select("id", { count: "exact", head: true })
+    .eq("school_id", school.id)
+    .eq("status", "submitted");
+
   return (
     <div className="flex flex-col gap-6">
       <p className="text-lg text-muted-foreground">{school.name}</p>
+      {!!toCheck && (
+        <Link
+          href="/dashboard/payments"
+          className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 hover:bg-amber-100"
+        >
+          <span className="font-medium">
+            {toCheck} {toCheck === 1 ? "payment is" : "payments are"} waiting for your check
+          </span>
+          <span className="text-sm underline">Check now</span>
+        </Link>
+      )}
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Active students" value={String(studentCount ?? 0)} />
         <StatCard label="Collected this month" value="Rs 0" />

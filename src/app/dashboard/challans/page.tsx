@@ -33,6 +33,9 @@ export default function ChallansPage({ searchParams }: { searchParams: SearchPar
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Challans</h1>
         <div className="flex items-center gap-2">
+          <Link href="/dashboard/payments" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            Payments
+          </Link>
           <Link href="/dashboard/fees" className={buttonVariants({ variant: "ghost", size: "sm" })}>
             Fee setup
           </Link>
@@ -221,11 +224,21 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
                       <td className="px-4 py-3 text-right">{formatRupees(inv.amount)}</td>
                       <td className="px-4 py-3">{formatDate(inv.due_date)}</td>
                       <td className="px-4 py-3">
-                        <StatusBadge status={inv.status} />
+                        {inv.status === "pending_verification" ? (
+                          <Link href="/dashboard/payments" title="Check this payment">
+                            <StatusBadge status={inv.status} />
+                          </Link>
+                        ) : (
+                          <StatusBadge status={inv.status} />
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         {/* Parent yeh link kholta hai (login nahi). SMS / WhatsApp mein bhejein. */}
-                        <CopyButton path={`/pay/${inv.public_token}`} label="Copy link" />
+                        {inv.status === "paid" ? (
+                          <CopyButton path={`/pay/${inv.public_token}/receipt`} label="Copy receipt" />
+                        ) : (
+                          <CopyButton path={`/pay/${inv.public_token}`} label="Copy link" />
+                        )}
                       </td>
                     </tr>
                   );
