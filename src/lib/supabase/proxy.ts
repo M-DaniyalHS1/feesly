@@ -35,7 +35,9 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
-  const isPublic = PUBLIC_PATHS.includes(request.nextUrl.pathname);
+  const path = request.nextUrl.pathname;
+  // /pay/<token>: parent ka fee page, login nahi chahiye.
+  const isPublic = PUBLIC_PATHS.includes(path) || path.startsWith("/pay/");
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
