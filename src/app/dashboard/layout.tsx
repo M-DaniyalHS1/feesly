@@ -49,7 +49,7 @@ async function Sidebar() {
 function SidebarSkeleton() {
   return (
     <>
-      <div className="h-[65px] border-b border-border bg-white lg:hidden" />
+      <div className="h-16 bg-sidebar lg:hidden" />
       <aside className="sticky top-0 hidden h-screen w-62 flex-none bg-sidebar lg:block" />
     </>
   );

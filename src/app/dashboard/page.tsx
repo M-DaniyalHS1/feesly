@@ -18,7 +18,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default function DashboardPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <PageShell className="max-w-7xl">
+    <PageShell theme="dashboard" className="max-w-7xl">
       {/* Login user ka data har request par alag hai, is liye Suspense ke andar load hota hai. */}
       <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
         <Overview searchParams={searchParams} />

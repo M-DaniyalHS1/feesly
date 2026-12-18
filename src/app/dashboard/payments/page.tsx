@@ -15,7 +15,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default function PaymentsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <PageShell className="max-w-6xl">
+    <PageShell theme="payments" className="max-w-6xl">
       <PageHeader title="Payments" description="Online payments sent by parents. Check each one and approve." />
 
       {/* Login user ka data har request par alag hai, is liye Suspense ke andar. */}

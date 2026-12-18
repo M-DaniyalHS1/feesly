@@ -21,9 +21,23 @@ export function PageHeader({
   );
 }
 
+// Har page ka apna rang (theme). Rang globals.css mein hain.
+export type PageTheme = "dashboard" | "payments" | "challans" | "students" | "classes" | "fees" | "settings";
+
 // Har dashboard page ka bahar wala dabba (same padding har jagah).
-export function PageShell({ className = "max-w-5xl", children }: { className?: string; children: React.ReactNode }) {
+// data-theme se sidebar aur background us page ke rang mein badal jate hain.
+export function PageShell({
+  theme,
+  className = "max-w-5xl",
+  children,
+}: {
+  theme: PageTheme;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <main className={`flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8 ${className}`}>{children}</main>
+    <main data-theme={theme} className={`flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8 ${className}`}>
+      {children}
+    </main>
   );
 }

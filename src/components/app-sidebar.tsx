@@ -71,7 +71,7 @@ export function AppSidebar({
     <div className="flex h-full flex-col px-3.5 py-5 text-sidebar-foreground">
       <div className="flex items-center justify-between px-2.5 pb-5">
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-[10px] bg-white text-[15px] font-extrabold text-sidebar">
+          <span className="grid size-9 place-items-center rounded-[10px] bg-[var(--accent)] text-[15px] font-extrabold text-white transition-colors duration-700">
             F
           </span>
           <span className="text-lg font-bold tracking-tight text-white">Feesly</span>
@@ -92,7 +92,7 @@ export function AppSidebar({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={school.logoUrl} alt="" className="size-8 rounded-lg bg-white object-contain" />
           ) : (
-            <span className="grid size-8 place-items-center rounded-lg bg-teal-600 text-xs font-bold text-white">
+            <span className="grid size-8 place-items-center rounded-lg bg-white/15 text-xs font-bold text-white">
               {initials(school.name)}
             </span>
           )}
@@ -117,7 +117,7 @@ export function AppSidebar({
                 active ? "bg-white font-bold text-sidebar" : "hover:bg-sidebar-accent hover:text-white",
               )}
             >
-              <Icon className="size-[18px]" />
+              <Icon className={cn("size-[18px]", active && "text-[var(--accent)]")} />
               {label}
               {badge && toCheck > 0 && (
                 <span className="ml-auto rounded-full bg-waiting px-2 py-0.5 text-[11px] font-bold text-amber-950">
@@ -131,7 +131,7 @@ export function AppSidebar({
 
       <div className="mt-auto border-t border-white/10 pt-3.5">
         <form action={logout} className="flex items-center gap-2.5 px-2.5 py-1.5">
-          <span className="grid size-[34px] flex-none place-items-center rounded-full bg-[#e7f3f1] text-[13px] font-bold text-sidebar">
+          <span className="grid size-[34px] flex-none place-items-center rounded-full bg-white/90 text-[13px] font-bold text-sidebar">
             {initials(userLabel) || "U"}
           </span>
           <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-white">{userLabel}</p>
@@ -151,11 +151,11 @@ export function AppSidebar({
   return (
     <>
       {/* Mobile: upar chhoti bar */}
-      <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-white px-4 py-3 lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center gap-3 bg-sidebar px-4 py-3 text-white lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="grid size-10 place-items-center rounded-[10px] border border-border"
+          className="grid size-10 place-items-center rounded-[10px] border border-white/20"
           aria-label="Open menu"
           aria-expanded={open}
         >

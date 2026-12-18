@@ -7,7 +7,7 @@ import { AddClassForm, RenameClassForm } from "./class-forms";
 
 export default function ClassesPage() {
   return (
-    <PageShell className="max-w-3xl">
+    <PageShell theme="classes" className="max-w-3xl">
       <PageHeader title="Classes" description="Add the classes in your school." />
 
       {/* Login user ka data har request par alag hai, is liye Suspense ke andar load hota hai. */}

@@ -31,7 +31,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default function ChallansPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <PageShell className="max-w-6xl">
+    <PageShell theme="challans" className="max-w-6xl">
       <PageHeader title="Challans" description="Make this month's challans and send fee links to parents." />
 
       {/* Login user ka data aur URL filters har request par alag hain, is liye Suspense ke andar. */}

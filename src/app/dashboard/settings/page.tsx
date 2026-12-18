@@ -7,7 +7,7 @@ import { SettingsForm } from "./settings-form";
 
 export default function SettingsPage() {
   return (
-    <PageShell className="max-w-3xl">
+    <PageShell theme="settings" className="max-w-3xl">
       <PageHeader title="School settings" description="Name, logo and the accounts where parents send fees." />
 
       {/* Login user ka data har request par alag hai, is liye Suspense ke andar load hota hai. */}

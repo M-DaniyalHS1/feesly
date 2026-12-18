@@ -11,7 +11,7 @@ import { StudentForm } from "../student-form";
 
 export default function EditStudentPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <PageShell className="max-w-2xl">
+    <PageShell theme="students" className="max-w-2xl">
       <PageHeader title="Edit student">
         <Link href="/dashboard/students" className={buttonVariants({ variant: "outline", size: "sm" })}>
           Back to students

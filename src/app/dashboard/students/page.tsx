@@ -15,7 +15,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default function StudentsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <PageShell className="max-w-6xl">
+    <PageShell theme="students" className="max-w-6xl">
       <PageHeader title="Students" description="Everyone studying in your school.">
         <Link href="/dashboard/students/new" className={buttonVariants({ size: "sm" })}>
           Add student

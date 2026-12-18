@@ -8,7 +8,7 @@ import { ClassFeeForm } from "./fee-forms";
 
 export default function FeesPage() {
   return (
-    <PageShell className="max-w-3xl">
+    <PageShell theme="fees" className="max-w-3xl">
       <PageHeader title="Fee setup" description="Monthly fee for each class, and special fees for some students." />
 
       {/* Login user ka data har request par alag hai, is liye Suspense ke andar load hota hai. */}
