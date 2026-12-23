@@ -1,25 +1,20 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { PageHeader, PageShell } from "@/components/page-header";
 import { createClient } from "@/lib/supabase/server";
 import type { SchoolRow } from "@/lib/school-profile";
 import { SettingsForm } from "./settings-form";
 
 export default function SettingsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-10">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">School settings</h1>
-        <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-          Back to dashboard
-        </Link>
-      </header>
+    <PageShell theme="settings" className="max-w-3xl">
+      <PageHeader title="School settings" description="Name, logo and the accounts where parents send fees." />
 
       {/* Login user ka data har request par alag hai, is liye Suspense ke andar load hota hai. */}
       <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
         <SchoolSettings />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }
 

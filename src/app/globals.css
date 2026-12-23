@@ -13,6 +13,13 @@
   --border: #e2e8f0;
   --ring: #14b8a6;
   --destructive: #dc2626;
+
+  /* Dashboard design (sidebar wala). Rang badalne hon to sirf yahan badlein. */
+  --sidebar: #0b3b37;           /* left patti */
+  --online: #0d9488;            /* online payment (chart / cards) */
+  --cash: #4c6ef5;              /* cash payment */
+  --waiting: #f59e0b;           /* check ka intezar */
+  --due: #e5484d;               /* baqi / defaulter */
 }
 
 @theme inline {
@@ -27,11 +34,68 @@
   --color-border: var(--border);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
-  --font-sans: var(--font-geist-sans);
+  --color-page: var(--page);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-online: var(--online);
+  --color-cash: var(--cash);
+  --color-waiting: var(--waiting);
+  --color-due: var(--due);
+  --font-sans: var(--font-jakarta), var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  /* Raqam wale columns seedhe rahein */
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Har page ka apna rang ----------
+   talhabadar.com ke projects section jaisa: har page (project) ka apna
+   gehra rang (sidebar + buttons) aur halka rang (background). Page badalne
+   par rang aahista se badalta hai. Rang badalne hon to sirf yahan badlein:
+     --sidebar = gehra rang, --tint = halka rang, --accent = chamakta rang  */
+
+body:has(main[data-theme]) {
+  --tint: #e3f5eb;
+  --accent: #00b07c;
+  --page: color-mix(in oklab, var(--tint) 55%, white);
+  --primary: var(--sidebar);
+  --ring: var(--accent);
+  --sidebar-accent: color-mix(in oklab, var(--sidebar) 82%, white);
+  --sidebar-foreground: color-mix(in oklab, var(--sidebar) 18%, white);
+  --sidebar-muted: color-mix(in oklab, var(--sidebar) 45%, white);
+}
+
+/* Dashboard: hara (Ryde) */
+body:has(main[data-theme="dashboard"]) { --sidebar: #0b3f31; --tint: #e3f5eb; --accent: #00b07c; }
+/* Payments: teal (MIA) */
+body:has(main[data-theme="payments"]) { --sidebar: #102f38; --tint: #dcedf1; --accent: #3fb6cf; }
+/* Challans: khaki (Clientbook) */
+body:has(main[data-theme="challans"]) { --sidebar: #55482e; --tint: #f0e9d9; --accent: #b08a4e; }
+/* Students: neela (Saif Locators) */
+body:has(main[data-theme="students"]) { --sidebar: #203f59; --tint: #e1edf6; --accent: #4a9ad6; }
+/* Classes: jamni (LinearCraze) */
+body:has(main[data-theme="classes"]) { --sidebar: #302b61; --tint: #ebe8f8; --accent: #8075ff; }
+/* Fees: coffee (CoffeeBrew) */
+body:has(main[data-theme="fees"]) { --sidebar: #4c3027; --tint: #f0e4dd; --accent: #e18b50; }
+/* Settings: graphite */
+body:has(main[data-theme="settings"]) { --sidebar: #243238; --tint: #e6ebed; --accent: #6f8a94; }
+
+/* Rang aahista badlein (jinhein motion pasand nahi unke liye foran). */
+.bg-sidebar,
+.bg-page,
+.bg-primary {
+  transition: background-color 700ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-sidebar,
+  .bg-page,
+  .bg-primary {
+    transition: none;
+  }
 }

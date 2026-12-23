@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { PageHeader, PageShell } from "@/components/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,27 +15,18 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default function StudentsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 py-10">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Students</h1>
-        <div className="flex items-center gap-2">
-          <Link href="/dashboard/classes" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Classes
-          </Link>
-          <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            Back to dashboard
-          </Link>
-          <Link href="/dashboard/students/new" className={buttonVariants({ size: "sm" })}>
-            Add student
-          </Link>
-        </div>
-      </header>
+    <PageShell theme="students" className="max-w-6xl">
+      <PageHeader title="Students" description="Everyone studying in your school.">
+        <Link href="/dashboard/students/new" className={buttonVariants({ size: "sm" })}>
+          Add student
+        </Link>
+      </PageHeader>
 
       {/* Login user ka data aur URL filters har request par alag hain, is liye Suspense ke andar. */}
       <Suspense fallback={<p className="text-muted-foreground">Loading...</p>}>
         <StudentList searchParams={searchParams} />
       </Suspense>
-    </main>
+    </PageShell>
   );
 }
 
