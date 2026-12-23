@@ -124,7 +124,7 @@ npm install
 1. https://supabase.com par sign up karein aur **New project** banayein. Region **South Asia (Mumbai)** chunein taake Pakistan se tez chale.
 2. Database password kahin safe likh lein.
 3. Project ban jaye to left menu mein **SQL Editor** kholein, `supabase/migrations/20261216000000_init.sql` file ka poora code paste karein aur **Run** dabayein. Is se saari tables aur security rules ban jayengi.
-   Phir isi tarah `supabase/migrations/20261217000000_school_profile.sql` chalayein (payment accounts, "sirf owner edit kare" rule aur logo storage), phir `supabase/migrations/20261218000000_classes.sql` (classes table aur students ke rules), phir `supabase/migrations/20261219000000_fees.sql` (class fees, student discount aur monthly challans). Migrations hamesha file naam ki tarteeb mein chalayein.
+   Phir isi tarah `supabase/migrations/20261217000000_school_profile.sql` chalayein (payment accounts, "sirf owner edit kare" rule aur logo storage), phir `supabase/migrations/20261218000000_classes.sql` (classes table aur students ke rules), phir `supabase/migrations/20261219000000_fees.sql` (class fees, student discount aur monthly challans). Is ke baad folder ki baqi files bhi isi tarah chalayein. Migrations hamesha file naam ki tarteeb mein chalayein.
 4. Local testing ke liye: **Authentication > Sign In / Providers > Email** mein **Confirm email** band kar dein, taake har test account ke liye email confirm na karni pare. (Live karne se pehle wapas on karna hai.)
 
 ### 4. Keys `.env.local` mein dalein
@@ -196,11 +196,11 @@ Naya shadcn component add karna ho to: `npx shadcn@latest add dialog` (ya koi au
 - [ ] Finalise MVP scope after talking to school owners
 - [x] Choose the tech stack
 - [x] Project setup: Next.js, Supabase login, database schema
-- [ ] Student records and fee setup
-- [ ] Fee links via SMS / WhatsApp
-- [ ] Payment proof upload and one-click verification
-- [ ] Digital receipts with school branding
-- [ ] Dashboard (collected, pending, defaulters)
+- [x] Student records and fee setup
+- [x] Fee links via SMS / WhatsApp
+- [x] Payment proof upload and one-click verification
+- [x] Digital receipts with school branding
+- [x] Dashboard (collected, pending, defaulters)
 - [ ] OCR import from fee cards
 - [ ] Urdu / English questions for the owner
 - [ ] Pilot with the first schools

@@ -64,3 +64,23 @@ export async function recordCashPayment(_prev: CashState, formData: FormData): P
   revalidatePath("/dashboard", "layout");
   return { receiptNo: Number(data) };
 }
+
+// Staff ne WhatsApp / SMS button dabaya (sent = true) ya "Mark as not sent" kiya.
+// Yahan revalidate nahi karte: warna "Link not sent" list mein row click ke
+// foran baad ghayab ho jati aur staff ghalat button daba sakta tha.
+export async function setLinkSent(invoiceId: string, sent: boolean): Promise<{ error?: string }> {
+  if (!UUID.test(invoiceId)) return { error: "Challan not found." };
+
+  const { supabase, member } = await getCurrentSchool();
+  if (!member) return { error: "No school found for your account." };
+
+  const { data, error } = await supabase
+    .from("fee_invoices")
+    .update({ link_sent_at: sent ? new Date().toISOString() : null })
+    .eq("id", invoiceId)
+    .eq("school_id", member.school_id)
+    .select("id");
+  if (error) return { error: `Could not save: ${error.message}` };
+  if (!data.length) return { error: "Challan not found. Refresh the page." };
+  return {};
+}
