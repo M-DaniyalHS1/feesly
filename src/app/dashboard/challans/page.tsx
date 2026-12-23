@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import Link from "next/link";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -48,6 +49,7 @@ function one(v: string | string[] | undefined) {
 
 async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
+  await io(); // currentMonth() aaj ki date parhta hai: sirf asli request par chale
   const month = readMonth(one(sp.month)) ?? currentMonth();
   const classId = UUID.test(one(sp.class)) ? one(sp.class) : "";
   const status = Object.keys(STATUS_LABEL).includes(one(sp.status)) ? one(sp.status) : "";
