@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import Link from "next/link";
 import { Banknote, Check, ChevronLeft, ChevronRight, Clock, Smartphone } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -53,6 +54,7 @@ type ToCheckRow = {
 async function Overview({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const raw = Array.isArray(sp.month) ? sp.month[0] : sp.month;
+  await io(); // currentMonth() aaj ki date parhta hai: sirf asli request par chale
   const thisMonth = currentMonth();
   const month = readMonth(raw) ?? thisMonth;
 
