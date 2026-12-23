@@ -14,9 +14,9 @@ import {
   monthToDate,
   readMonth,
 } from "@/lib/fees";
-import { CopyButton } from "@/components/copy-button";
 import { GenerateForm } from "./generate-form";
 import { CashButton } from "./cash-button";
+import { SendLink } from "./send-link";
 
 const PAGE_SIZE = 50;
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -51,7 +51,10 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
   const month = readMonth(one(sp.month)) ?? currentMonth();
   const classId = UUID.test(one(sp.class)) ? one(sp.class) : "";
   const status = Object.keys(STATUS_LABEL).includes(one(sp.status)) ? one(sp.status) : "";
-  const page = Math.max(1, Number.parseInt(one(sp.page), 10) || 1);
+  // "Link not sent": unpaid challans jinka link abhi parent ko nahi bheja.
+  const notSent = one(sp.link) === "not_sent";
+  // Bhejne ke saath yeh list chhoti hoti jati hai, is liye hamesha page 1 se (page 2 par jane se log chhoot jate).
+  const page = notSent ? 1 : Math.max(1, Number.parseInt(one(sp.page), 10) || 1);
 
   const { supabase, member } = await getCurrentSchool();
   if (!member) {
@@ -70,19 +73,29 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
   // students!inner: class filter student ki class par lagta hai.
   let query = supabase
     .from("fee_invoices")
-    .select("id, amount, due_date, status, public_token, students!inner(id, name, roll_no, class_id)", { count: "exact" })
+    .select("id, amount, due_date, status, public_token, link_sent_at, students!inner(id, name, roll_no, class_id, parent_phone)", { count: "exact" })
     .eq("school_id", member.school_id)
     .eq("month", monthToDate(month));
   if (status) query = query.eq("status", status);
   if (classId) query = query.eq("students.class_id", classId);
 
+  if (notSent) query = query.eq("status", "unpaid").is("link_sent_at", null);
+
   const from = (page - 1) * PAGE_SIZE;
-  const [{ data: classes }, { data: summary }, { data: invoices, count, error }] = await Promise.all([
+  const [{ data: classes }, { data: summary }, { data: invoices, count, error }, { data: school }, { count: notSentCount }] = await Promise.all([
     supabase.from("classes").select("id, name").eq("school_id", member.school_id).order("name"),
     supabase
       .rpc("invoice_month_summary", { sid: member.school_id, for_month: monthToDate(month) })
       .single<{ total_count: number; total_amount: number; paid_count: number; paid_amount: number }>(),
     query.order("students(name)").order("id").range(from, from + PAGE_SIZE - 1),
+    supabase.from("schools").select("name").eq("id", member.school_id).single(),
+    supabase
+      .from("fee_invoices")
+      .select("id", { count: "exact", head: true })
+      .eq("school_id", member.school_id)
+      .eq("month", monthToDate(month))
+      .eq("status", "unpaid")
+      .is("link_sent_at", null),
   ]);
 
   if (error) return <p className="text-sm text-destructive">Could not load challans: {error.message}</p>;
@@ -100,6 +113,7 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
     if (!changes.month) {
       if (classId) params.set("class", classId);
       if (status) params.set("status", status);
+      if (notSent) params.set("link", "not_sent");
       if (changes.page && changes.page > 1) params.set("page", String(changes.page));
     }
     return `/dashboard/challans?${params}`;
@@ -144,6 +158,22 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
         </CardContent>
       </Card>
 
+      {!notSent && !!notSentCount && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <div>
+            <p className="font-semibold">
+              {notSentCount} {notSentCount === 1 ? "parent has" : "parents have"} not been sent a fee link
+            </p>
+            <p className="text-sm text-muted-foreground">
+              WhatsApp or SMS opens with the message already written. You only press Send.
+            </p>
+          </div>
+          <Link href={`/dashboard/challans?month=${month}&link=not_sent`} className={buttonVariants({ size: "sm" })}>
+            Send fee links
+          </Link>
+        </Card>
+      )}
+
       {/* Simple GET form: filters URL mein aate hain, is liye refresh par wahi list. */}
       <form className="flex flex-wrap gap-2" action="/dashboard/challans">
         <input type="hidden" name="month" value={month} />
@@ -163,6 +193,10 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
             </option>
           ))}
         </select>
+        <select name="link" defaultValue={notSent ? "not_sent" : ""} aria-label="Fee link" className={selectClass}>
+          <option value="">All links</option>
+          <option value="not_sent">Link not sent</option>
+        </select>
         <Button type="submit" variant="outline">
           Filter
         </Button>
@@ -178,11 +212,14 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
             <p className="p-6 text-sm text-muted-foreground">
               {s.total_count === 0
                 ? `No challans for ${monthName} yet. Use the button above to create them.`
-                : "No challans match this filter."}
+                : notSent && !status && !classId
+                  ? `All fee links for ${monthName} have been sent.`
+                  : "No challans match this filter."}
             </p>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="border-b border-border text-left text-muted-foreground">
+            <table className="block w-full text-sm lg:table">
+              {/* Phone par har challan ek chhota card hai, taake Send buttons samne hon. */}
+              <thead className="hidden border-b border-border text-left text-muted-foreground lg:table-header-group">
                 <tr>
                   <th className="px-4 py-3 font-medium">Student</th>
                   <th className="px-4 py-3 font-medium">Class</th>
@@ -194,26 +231,35 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
                   <th className="px-4 py-3 font-medium">Cash</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="block lg:table-row-group">
                 {invoices.map((inv) => {
                   const st = inv.students as unknown as {
                     id: string;
                     name: string;
                     roll_no: string | null;
                     class_id: string;
+                    parent_phone: string | null;
                   };
                   return (
-                    <tr key={inv.id} className="border-b border-border last:border-0">
-                      <td className="px-4 py-3">
+                    <tr
+                      key={inv.id}
+                      className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border p-4 last:border-0 lg:table-row lg:p-0"
+                    >
+                      <td className="min-w-0 flex-1 lg:px-4 lg:py-3">
                         <Link href={`/dashboard/students/${st.id}`} className="font-medium hover:underline">
                           {st.name}
                         </Link>
+                        <span className="block text-xs text-muted-foreground lg:hidden">
+                          {[className.get(st.class_id), st.roll_no && `Roll ${st.roll_no}`, `Due ${formatDate(inv.due_date)}`]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </span>
                       </td>
-                      <td className="px-4 py-3">{className.get(st.class_id) ?? "-"}</td>
-                      <td className="px-4 py-3">{st.roll_no ?? "-"}</td>
-                      <td className="px-4 py-3 text-right">{formatRupees(inv.amount)}</td>
-                      <td className="px-4 py-3">{formatDate(inv.due_date)}</td>
-                      <td className="px-4 py-3">
+                      <td className="hidden px-4 py-3 whitespace-nowrap lg:table-cell">{className.get(st.class_id) ?? "-"}</td>
+                      <td className="hidden px-4 py-3 lg:table-cell">{st.roll_no ?? "-"}</td>
+                      <td className="font-semibold whitespace-nowrap lg:px-4 lg:py-3 lg:text-right lg:font-normal">{formatRupees(inv.amount)}</td>
+                      <td className="hidden px-4 py-3 lg:table-cell">{formatDate(inv.due_date)}</td>
+                      <td className="lg:px-4 lg:py-3">
                         {inv.status === "pending_verification" ? (
                           <Link href="/dashboard/payments" title="Check this payment">
                             <StatusBadge status={inv.status} />
@@ -222,15 +268,27 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
                           <StatusBadge status={inv.status} />
                         )}
                       </td>
-                      <td className="px-4 py-3">
-                        {/* Parent yeh link kholta hai (login nahi). SMS / WhatsApp mein bhejein. */}
-                        {inv.status === "paid" ? (
-                          <CopyButton path={`/pay/${inv.public_token}/receipt`} label="Copy receipt" />
-                        ) : (
-                          <CopyButton path={`/pay/${inv.public_token}`} label="Copy link" />
-                        )}
+                      <td className="w-full lg:w-auto lg:px-4 lg:py-3">
+                        {/* Parent yeh link kholta hai (login nahi). */}
+                        <SendLink
+                          key={`${inv.status}-${inv.link_sent_at}`}
+                          invoiceId={inv.id}
+                          studentId={st.id}
+                          token={inv.public_token}
+                          status={inv.status}
+                          phone={st.parent_phone}
+                          sentAt={inv.link_sent_at}
+                          message={{
+                            studentName: st.name,
+                            className: className.get(st.class_id) ?? null,
+                            schoolName: school?.name ?? "",
+                            monthName,
+                            amount: inv.amount,
+                            dueDate: inv.due_date,
+                          }}
+                        />
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="lg:px-4 lg:py-3">
                         {/* Parent school mein cash de to yahan se paid karein. */}
                         {inv.status !== "paid" && (
                           <CashButton invoiceId={inv.id} amount={inv.amount} token={inv.public_token} />
@@ -245,7 +303,17 @@ async function ChallanList({ searchParams }: { searchParams: SearchParams }) {
         </CardContent>
       </Card>
 
-      {lastPage > 1 && (
+      {notSent && total > PAGE_SIZE && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span className="text-muted-foreground">Showing the first {PAGE_SIZE}. Send these, then load the next ones.</span>
+          {/* Sada <a>: poora page dobara load ho taake bheje hue nikal jayen. */}
+          <a href={link({})} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            Load next
+          </a>
+        </div>
+      )}
+
+      {!notSent && lastPage > 1 && (
         <div className="flex items-center justify-between text-sm">
           {page > 1 ? (
             <Link href={link({ page: page - 1 })} className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -289,7 +357,7 @@ function StatusBadge({ status }: { status: string }) {
       : status === "pending_verification"
         ? "bg-amber-100 text-amber-800"
         : "bg-muted text-muted-foreground";
-  return <span className={`rounded px-2 py-0.5 text-xs font-medium ${color}`}>{STATUS_LABEL[status] ?? status}</span>;
+  return <span className={`rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap ${color}`}>{STATUS_LABEL[status] ?? status}</span>;
 }
 
 const selectClass =
